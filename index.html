@@ -94,12 +94,28 @@
     .bottom-actions { display: flex; gap: 8px; }
     .toast { position: fixed; right: 24px; bottom: 24px; background: #18213a; color: white; padding: 12px 16px; border-radius: 9px; font-size: 11px; box-shadow: 0 8px 28px #17213a33; opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
     .toast.show { opacity: 1; transform: translateY(0); }
+    .mock-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 13px; margin: 18px 0; }
+    .mock-panel { background: white; border: 1px solid var(--line); border-radius: 11px; overflow: hidden; margin-top: 15px; }
+    .mock-panel-head { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .mock-panel-body { padding: 16px 18px; }
+    .mock-table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    .mock-table th { text-align: left; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #9098a9; background: #fbfbfd; padding: 11px 12px; }
+    .mock-table td { padding: 12px; border-top: 1px solid #f0f1f5; font-size: 10px; }
+    .mock-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; max-width: 760px; }
+    .mock-form label { display: grid; gap: 6px; color: #667087; font-size: 10px; font-weight: 650; }
+    .mock-form input, .mock-form select, .mock-form textarea { width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 7px; background: white; padding: 8px 10px; color: #46516a; font: inherit; font-size: 10px; }
+    .mock-form textarea { min-height: 75px; resize: vertical; }
+    .mock-form .wide { grid-column: 1 / -1; }
+    .progress { height: 7px; border-radius: 10px; background: #edeef4; overflow: hidden; min-width: 85px; }
+    .progress span { display: block; height: 100%; border-radius: inherit; background: var(--teal); }
+    .mock-hint { color: var(--muted); font-size: 10px; line-height: 1.6; margin: 0 0 14px; }
     .mobile-menu { display: none; }
     @media (max-width: 900px) {
       .layout { grid-template-columns: 205px 1fr; }
       .content { padding: 23px 20px 40px; }
       header { padding: 0 20px; }
       .summary { grid-template-columns: repeat(2,1fr); }
+      .mock-grid { grid-template-columns: repeat(2,1fr); }
     }
     @media (max-width: 650px) {
       .layout { display: block; }
@@ -113,6 +129,9 @@
       .stat { padding: 12px; }
       .stat-value { font-size: 19px; }
       .toolbar { flex-wrap: wrap; }
+      .mock-grid { grid-template-columns: 1fr 1fr; }
+      .mock-form { grid-template-columns: 1fr; }
+      .mock-form .wide { grid-column: auto; }
     }
   </style>
 </head>
@@ -250,12 +269,124 @@
     document.getElementById("owner-filter").addEventListener("change", render);
     document.getElementById("publish-btn").addEventListener("click", () => toast("Pembagian disimpan sebagai demo."));
     document.getElementById("export-btn").addEventListener("click", () => toast("Ekspor tersedia pada aplikasi produksi."));
+    const mainContent = document.querySelector(".content");
+    const mockContent = document.createElement("section");
+    mockContent.className = "content";
+    mockContent.hidden = true;
+    mainContent.after(mockContent);
+    const stats = (items) => `<div class="mock-grid">${items.map(item => `<div class="stat"><div class="stat-label">${item[0]}</div><div class="stat-value">${item[1]}</div><div class="stat-foot">${item[2]}</div></div>`).join("")}</div>`;
+    const mockHeader = (title, subtitle, action = "") => `<div class="title-row"><div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div>${action}</div>`;
+    const mockTable = (headers, rows) => `<div class="table-wrap"><table class="mock-table"><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    const mockViews = {
+      "Ringkasan": () => `
+        ${mockHeader("Ringkasan Kinerja 2027","Pantau progres kontrak dan realisasi kinerja Fakultas Ekonomi dan Bisnis Islam.")}
+        ${stats([["Kontrak aktif","31","Dekan, pimpinan, dan pemegang kontrak"],["Indikator ditugaskan","86","Dari seluruh jenjang kontrak"],["Realisasi dilaporkan","42%","Pembaruan terakhir: hari ini"],["Menunggu persetujuan","8","Perlu ditinjau atasan"]])}
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Progres per unit</div><div class="panel-desc">Contoh ringkasan capaian tahun berjalan</div></div></div>
+          ${mockTable(["Unit / Jabatan","Pemegang kontrak","Realisasi","Status"],`
+            <tr><td>Fakultas · Dekan</td><td>1 kontrak</td><td><div class="progress"><span style="width:68%"></span></div></td><td><span class="pill assigned">Berjalan</span></td></tr>
+            <tr><td>Program Studi</td><td>18 kontrak</td><td><div class="progress"><span style="width:46%"></span></div></td><td><span class="pill draft">Perlu pemantauan</span></td></tr>
+            <tr><td>Tata Usaha</td><td>8 kontrak</td><td><div class="progress"><span style="width:39%"></span></div></td><td><span class="pill assigned">Berjalan</span></td></tr>`)}</div>`,
+      "Kontrak Saya": () => `
+        ${mockHeader("Kontrak Kinerja","Lihat pembagian kontrak tahunan dan indikator yang menjadi tanggung jawab setiap pemegang kontrak.",'<button class="button primary demo-action" data-message="Pembuatan kontrak adalah pratinjau demo.">＋ Kontrak baru</button>')}
+        ${stats([["Periode","2027","Tahun kinerja aktif"],["Kontrak induk","1","Kontrak Dekan dengan Rektor"],["Kontrak turunan","30","Dibagikan sesuai struktur"],["Belum lengkap","5","Menunggu target atau konfirmasi"]])}
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Daftar kontrak</div><div class="panel-desc">Klik aksi untuk melihat pratinjau kontrak.</div></div><button class="button demo-action" data-message="Filter periode 2027 aktif.">Tahun 2027⌄</button></div>
+          ${mockTable(["Pemegang kontrak","Atasan","Indikator","Progres","Status","Aksi"],`
+            <tr><td><b>Dekan FEBI</b></td><td>Rektor</td><td>28</td><td>68%</td><td><span class="pill assigned">Disetujui</span></td><td><button class="row-action demo-action" data-message="Pratinjau kontrak Dekan dibuka.">Lihat kontrak</button></td></tr>
+            <tr><td><b>Wakil Dekan</b></td><td>Dekan FEBI</td><td>12</td><td>46%</td><td><span class="pill assigned">Berjalan</span></td><td><button class="row-action demo-action" data-message="Pratinjau kontrak Wakil Dekan dibuka.">Lihat kontrak</button></td></tr>
+            <tr><td><b>Kaprodi / Sekprodi</b></td><td>Dekan FEBI</td><td>8</td><td>38%</td><td><span class="pill draft">Draf</span></td><td><button class="row-action demo-action" data-message="Pratinjau kontrak Prodi dibuka.">Lihat kontrak</button></td></tr>
+            <tr><td><b>Kabag Tata Usaha</b></td><td>Dekan FEBI</td><td>10</td><td>51%</td><td><span class="pill assigned">Berjalan</span></td><td><button class="row-action demo-action" data-message="Pratinjau kontrak Kabag TU dibuka.">Lihat kontrak</button></td></tr>`)}</div>`,
+      "Realisasi & Bukti": () => `
+        ${mockHeader("Realisasi & Bukti Dukung","Isi capaian indikator dan lampirkan bukti untuk ditinjau atasan.")}
+        <div class="notice"><span>ⓘ</span><span>Isi realisasi sesuai periode pelaporan. Bukti dukung dan nilai pada demo ini tidak tersimpan ke server.</span></div>
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Form pelaporan realisasi</div><div class="panel-desc">Periode laporan: Tahun 2027 · Contoh pengisian</div></div><span class="pill draft">Draf</span></div><div class="mock-panel-body">
+          <form id="realization-form" class="mock-form">
+            <label>Kontrak<select required><option>Kontrak Kinerja Dekan FEBI 2027</option><option>Kontrak Kinerja Kabag Tata Usaha 2027</option></select></label>
+            <label>Periode pelaporan<select required><option>Semester I</option><option>Semester II</option><option>Triwulan I</option><option>Triwulan II</option></select></label>
+            <label class="wide">Indikator<select required><option>Realisasi Pendapatan Jasa Layanan dari Masyarakat</option><option>Menyediakan kesempatan kerja</option><option>Menyusun jadwal pelaksanaan praktikum</option></select></label>
+            <label>Target kontrak<input value="24.000.000.000" readonly></label>
+            <label>Realisasi saat ini<input type="number" placeholder="Masukkan nilai realisasi" required></label>
+            <label class="wide">Tautan bukti dukung<input type="url" placeholder="https://..."></label>
+            <label class="wide">Unggah berkas bukti<input type="file" id="evidence-file"></label>
+            <label class="wide">Catatan<textarea placeholder="Tambahkan keterangan atau konteks capaian..."></textarea></label>
+            <div class="wide"><button class="button" type="button" id="save-draft">Simpan draf</button> <button class="button primary" type="submit">Kirim untuk persetujuan</button></div>
+          </form>
+        </div></div>`,
+      "Persetujuan": () => `
+        ${mockHeader("Persetujuan Kontrak & Realisasi","Tinjau pengajuan dari pemegang kontrak di bawah kewenangan Anda.")}
+        ${stats([["Menunggu ditinjau","8","Kontrak atau realisasi"],["Disetujui bulan ini","16","Seluruh pengajuan"],["Perlu perbaikan","3","Menunggu tindak lanjut"]])}
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Antrean persetujuan</div><div class="panel-desc">Contoh item persetujuan untuk simulasi alur atasan.</div></div><select class="filter"><option>Semua pengajuan</option><option>Kontrak</option><option>Realisasi</option></select></div>
+          ${mockTable(["Pemohon","Jenis pengajuan","Indikator / Kontrak","Diajukan","Status","Tindakan"],`
+            <tr><td><b>Kaprodi Ekonomi Syariah</b></td><td>Realisasi · Semester I</td><td>Jumlah mahasiswa di luar kampus</td><td>10 Des 2026</td><td><span class="pill draft approval-status">Menunggu</span></td><td><button class="row-action approve-action">Setujui</button> <button class="row-action revise-action" style="color:#a76e13">Minta perbaikan</button></td></tr>
+            <tr><td><b>Kabag Tata Usaha</b></td><td>Kontrak 2027</td><td>10 indikator</td><td>9 Des 2026</td><td><span class="pill draft approval-status">Menunggu</span></td><td><button class="row-action approve-action">Setujui</button> <button class="row-action revise-action" style="color:#a76e13">Minta perbaikan</button></td></tr>`)}</div>`,
+      "Laporan": () => `
+        ${mockHeader("Laporan Kinerja","Rekap kontrak, target, realisasi, dan status per unit atau pemegang kontrak.",'<button class="button primary demo-action" data-message="Laporan PDF/Excel tersedia pada aplikasi produksi.">⇩ Ekspor laporan</button>')}
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Filter laporan</div><div class="panel-desc">Atur parameter untuk melihat contoh ringkasan.</div></div></div><div class="mock-panel-body mock-form">
+          <label>Tahun kinerja<select><option>2027</option><option>2026</option></select></label><label>Unit<select><option>Seluruh FEBI</option><option>Program Studi</option><option>Tata Usaha</option></select></label>
+          <label>Status kontrak<select><option>Semua status</option><option>Disetujui</option><option>Draf</option></select></label><label>Periode realisasi<select><option>Tahunan</option><option>Semester I</option><option>Semester II</option></select></label>
+        </div></div>
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Rekap capaian per unit</div><div class="panel-desc">Data ringkasan contoh untuk pratinjau.</div></div><button class="button demo-action" data-message="Filter laporan diterapkan pada demo.">Tampilkan</button></div>
+          ${mockTable(["Unit","Indikator","Target","Realisasi","Capaian"],`
+            <tr><td>Fakultas · Dekan</td><td>28</td><td>100%</td><td>68%</td><td>68%</td></tr>
+            <tr><td>Program Studi</td><td>18</td><td>100%</td><td>46%</td><td>46%</td></tr>
+            <tr><td>Tata Usaha</td><td>10</td><td>100%</td><td>51%</td><td>51%</td></tr>`)}</div>`,
+      "Pengguna & Struktur": () => `
+        ${mockHeader("Pengguna & Struktur Organisasi","Kelola pemegang kontrak dan alur atasan untuk periode 2027.",'<button class="button primary demo-action" data-message="Form tambah pengguna adalah pratinjau demo.">＋ Tambah pengguna</button>')}
+        <div class="notice"><span>ⓘ</span><span>Struktur demo mengikuti alur: Rektor → Dekan → Wakil Dekan, Kaprodi, Sekprodi, Kepala Laboratorium, dan Kabag TU → staf TU.</span></div>
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Contoh daftar pengguna</div><div class="panel-desc">Tidak ditampilkan kata sandi atau data akun sensitif.</div></div><button class="button demo-action" data-message="Impor pengguna tersedia pada aplikasi produksi.">Impor daftar</button></div>
+          ${mockTable(["Nama contoh","Jabatan","Atasan","Akses"],`
+            <tr><td><b>Pemegang kontrak Dekan</b></td><td>Dekan</td><td>Rektor</td><td>Atasan &amp; pemegang</td></tr>
+            <tr><td><b>Pemegang kontrak Wakil Dekan</b></td><td>Wakil Dekan</td><td>Dekan</td><td>Atasan &amp; pemegang</td></tr>
+            <tr><td><b>Pemegang kontrak Program Studi</b></td><td>Kaprodi / Sekprodi</td><td>Dekan</td><td>Atasan &amp; pemegang</td></tr>
+            <tr><td><b>Pemegang kontrak Tata Usaha</b></td><td>Staf Tenaga Kependidikan</td><td>Kabag TU</td><td>Pemegang kontrak</td></tr>`)}</div>`,
+      "Templat Tahunan": () => `
+        ${mockHeader("Templat Kontrak Tahunan","Kelola indikator dan target dasar tanpa mengubah arsip periode sebelumnya.",'<button class="button primary demo-action" data-message="Templat tahun 2027 disiapkan sebagai draf.">＋ Templat baru</button>')}
+        ${stats([["Periode aktif","2027","Sedang berjalan"],["Indikator induk","28","Dari kontrak Dekan"],["Templat tersimpan","2","Tahun 2026 dan 2027"],["Status draf","1","Menunggu peninjauan"]])}
+        <div class="mock-panel"><div class="mock-panel-head"><div><div class="panel-title">Templat tersedia</div><div class="panel-desc">Setiap tahun merupakan salinan terpisah; revisi tidak mengubah arsip.</div></div><button class="button demo-action" data-message="Templat disalin sebagai draf baru; target dapat disesuaikan.">Salin tahun sebelumnya</button></div>
+          ${mockTable(["Tahun","Sumber","Indikator","Status","Aksi"],`
+            <tr><td><b>2027</b></td><td>Kontrak Dekan FEBI</td><td>28 indikator</td><td><span class="pill assigned">Aktif</span></td><td><button class="row-action demo-action" data-message="Templat tahun 2027 dibuka.">Lihat</button></td></tr>
+            <tr><td><b>2026</b></td><td>Arsip periode sebelumnya</td><td>25 indikator</td><td><span class="pill parent">Arsip</span></td><td><button class="row-action demo-action" data-message="Arsip tahun 2026 dibuka tanpa mengubah data.">Lihat arsip</button></td></tr>`)}</div>`
+    };
+    function showView(name) {
+      document.getElementById("crumb").textContent = name;
+      if (name === "Pembagian IKU") {
+        mockContent.hidden = true;
+        mainContent.hidden = false;
+        return;
+      }
+      const view = mockViews[name];
+      if (!view) return;
+      mainContent.hidden = true;
+      mockContent.hidden = false;
+      mockContent.innerHTML = view();
+      mockContent.querySelectorAll(".demo-action").forEach(button => button.addEventListener("click", () => toast(button.dataset.message)));
+      mockContent.querySelectorAll(".approve-action").forEach(button => button.addEventListener("click", () => {
+        const status = button.closest("tr").querySelector(".approval-status");
+        status.className = "pill assigned approval-status";
+        status.textContent = "Disetujui";
+        toast("Pengajuan disetujui dalam pratinjau.");
+      }));
+      mockContent.querySelectorAll(".revise-action").forEach(button => button.addEventListener("click", () => {
+        const status = button.closest("tr").querySelector(".approval-status");
+        status.className = "pill draft approval-status";
+        status.textContent = "Perlu perbaikan";
+        toast("Permintaan perbaikan dicatat dalam pratinjau.");
+      }));
+      const form = document.getElementById("realization-form");
+      if (form) form.addEventListener("submit", event => {
+        event.preventDefault();
+        toast("Realisasi dikirim dalam pratinjau; data tidak tersimpan.");
+      });
+      const saveDraft = document.getElementById("save-draft");
+      if (saveDraft) saveDraft.addEventListener("click", () => toast("Draf disimpan sementara di tampilan demo."));
+      const fileInput = document.getElementById("evidence-file");
+      if (fileInput) fileInput.addEventListener("change", () => {
+        if (fileInput.files.length) toast(`Berkas dipilih: ${fileInput.files[0].name}`);
+      });
+    }
     document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => {
       document.querySelectorAll(".nav button").forEach(nav => nav.classList.remove("active"));
       button.classList.add("active");
-      const name = button.dataset.view;
-      document.getElementById("crumb").textContent = name;
-      if (name !== "Pembagian IKU") toast(`Tampilan “${name}” adalah pratinjau menu.`);
+      showView(button.dataset.view);
     }));
     function toast(message) {
       const el = document.getElementById("toast");
